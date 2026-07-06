@@ -39,16 +39,6 @@ every prefix integer is composite. Hence any proof that π, or any other specifi
 normal number, has infinitely many prime prefixes must appeal to arithmetic
 information beyond normality.
 
-> **Note.** The accompanying paper bounds the number of "bad" integers below
-> `10^L` (§3) using Stirling's formula and a binomial-entropy estimate to get
-> `#{bad} = exp(o(L))`. The formalization instead uses a more elementary route
-> that is fully constructive in Lean: the linear bound `ω(10^L−1) ≤ L/2 + 98`
-> (from `(s+1)! ≥ 100^{s−98}`, so that `100^{s−98} = 10^{2(s−98)} ≤ 10^L` is a
-> bare comparison of powers of ten, `100 = 10²`), and a squarefree decomposition
-> `n = u²a` giving `#{bad} ≤ 2^{ω(10^L−1)}·√(10^L) = O(10^{0.651·L})`. This is a
-> genuine simplification — no Stirling estimate, no logarithms — and §3 of the
-> accompanying paper has been updated to match.
-
 ## Result
 
 We construct a real number `x` and prove

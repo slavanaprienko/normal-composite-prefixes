@@ -8,7 +8,7 @@ import NormalCompositePrefixes.Normality
 Assembling the pieces: the real number `x = digitSeqVal Dseq` built from the
 staged digit sequence is in `[0,1)`, has first digit `4`, every prefix integer
 composite (§7–§8, via `Dseq_composite` and the bridge), and is normal in base
-ten (§9).  Only the normality conjunct remains open.
+ten (§9, via `normal_Dseq`).
 -/
 
 open NormalCompositePrefixes NormalCompositePrefixes.Real

@@ -4,16 +4,18 @@ import NormalCompositePrefixes.Connector
 import NormalCompositePrefixes.Bridge
 
 /-!
-# Layer H-construction: the staged digit sequence (§6–§8)
+# Staged construction, compositeness only (§6–§8)
 
-Assemble the digit sequence `D = 4 · C₁ W₁^{R₁} · C₂ W₂^{R₂} · ⋯` from the
-certified periods (`certPeriodExists`) and the fixed-length connectors
-(`connector_exists_fixed_length`), and prove that every prefix integer is
-composite (§7–§8) via `interior_not_prime` / `even_prefix_not_prime`, that the
-first digit is `4`, and that infinitely many digits differ from `9` (the
-connectors contribute `0`s), which the real↔digit bridge needs.
+A self-contained warm-up: assemble a digit sequence `D = 4 · C₁ W₁ · C₂ W₂ · ⋯`
+from a single fixed certified period (`certPeriodExists`) repeated once per stage,
+joined by fixed-length connectors (`connector_exists_fixed_length`), and prove
+that every prefix integer is composite (§7–§8, via `interior_not_prime` /
+`even_prefix_not_prime`), that the first digit is `4`, and that infinitely many
+digits differ from `9`.
 
-The normality data (§9) is layered on separately.
+This file establishes compositeness in isolation; it is superseded by
+`RealConstruction`, whose `Dseq` uses varying periods and dominating repetition
+counts and is therefore also normal.  The main theorem uses `RealConstruction`.
 -/
 
 open NormalCompositePrefixes
