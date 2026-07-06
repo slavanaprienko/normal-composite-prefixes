@@ -10,7 +10,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # A normal number all of whose decimal prefixes are composite
 
-This file formalizes the accompanying note: there exists a real number
+This file formalizes the accompanying paper: there exists a real number
 `x ∈ [0, 1)` which is **normal in base ten** and yet **none of whose decimal
 prefix integers is prime** (indeed each is composite).
 
@@ -140,7 +140,7 @@ theorem wval_lt_pow (w : List (Fin 10)) : wval w < 10 ^ w.length := by
 /-!
 ## The arithmetic core
 
-The two lemmas of Sections 3 and 4 of the note are, at heart, elementary
+The two lemmas of Sections 3 and 4 of the paper are, at heart, elementary
 identities in modular arithmetic.  We isolate and prove them here; they are the
 genuine engine that forces every prefix to be composite.
 -/
@@ -175,7 +175,7 @@ theorem not_prime_of_int_dvd {N : ℕ} {q : ℤ} (hq2 : 2 ≤ q.natAbs)
 
 /-- **Core congruence of the certified-period lemma (Lemma 2).**
 
-Notation of the note: `V = ⟦W⟧` is the value of one period of length `L`, `A` the
+Notation of the paper: `V = ⟦W⟧` is the value of one period of length `L`, `A` the
 current prefix integer, `a` the distinguished residue, `B = ⟦w₁…wᵢ⟧` and
 `S = ⟦w_{i+1}…w_L⟧` the values of the head and tail at a cut position `i ≤ L`,
 so that `V = B·10^{L-i} + S`.  The value of the rotation `ρᵢ(W)` is then

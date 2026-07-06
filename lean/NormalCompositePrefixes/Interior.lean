@@ -8,7 +8,7 @@ import NormalCompositePrefixes.CertifiedPeriod
 Given the certified-period data of one period `W` (value `⟦W⟧`, modulus `Q`,
 residue `a`) and a running prefix `A` that is long (`A > 10^{|W|}`) and in class
 (`Q ∣ a − A`), every prefix obtained by appending `w₁…wᵢ` (`1 ≤ i ≤ |W|`) is
-composite.  The case split follows the note: an even/`5` last digit gives a
+composite.  The case split follows the paper: an even/`5` last digit gives a
 `2`- or `5`-divisor directly (Layer B), otherwise the rotation certificate `qᵢ`
 divides the prefix (`certified_period_dvd`) and `qᵢ < 10^{|W|} < A` makes it
 proper.
