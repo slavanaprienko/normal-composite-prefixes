@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Lean / Lake build artifacts (large; ~7 GB of Mathlib oleans)
+lean/.lake/
+/.lake/
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -1,0 +1,527 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\eval}[1]{\left[#1\right]}
+\DeclareMathOperator{\Var}{Var}
+\renewcommand{\gcd}{\operatorname{gcd}}
+
+\title{A normal number whose decimal prefixes are all composite}
+\author{Slava Naprienko}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We construct a real number $x$ that is normal in base ten and whose every
+decimal prefix integer is composite. In fact the leading digit can be
+prescribed to be~$4$. The construction combines a probabilistic choice of
+long ``statistically normal'' periods, a congruence certificate that forces
+compositeness under repetition, and an even-digit connector that steers the
+partial word into the required residue class.
+\end{abstract}
+
+\section{Introduction}
+
+On 4 July 2026 the account \texttt{@abakcus} observed that the first $38$ digits
+of $\pi$, read as the integer
+\[
+  31415926535897932384626433832795028841 ,
+\]
+form a prime. In the discussion that followed, Joel David Hamkins asked whether
+such \emph{prime prefixes} occur infinitely often in the decimal expansion of
+$\pi$, and, more pointedly, whether the (conjectural) normality of $\pi$ could be
+used to prove it.
+
+A simple heuristic, noted by Thomas Bloom in the same discussion, suggests that
+the answer is yes. The $n$-digit prefix $P_n$ has magnitude about $10^n$, so by
+the prime number theorem it should be prime with ``probability'' about
+$1/\log P_n \asymp 1/(n\log 10)$; since $\sum_n 1/n$ diverges, one expects
+infinitely many prime prefixes. Turning this heuristic into a proof, however,
+requires more than the statistical distribution of the digits. The purpose of
+this note is to show that \emph{normality alone cannot suffice}: we construct a
+real number that is normal in base ten and yet has \emph{no} prime prefix at
+all --- every prefix integer is composite. Consequently any proof that $\pi$, or
+any other specific normal number, has infinitely many prime prefixes must appeal
+to arithmetic information beyond normality.
+
+Write a real number in $[0,1)$ by its decimal expansion
+\[
+  x = 0.d_1 d_2 d_3 \cdots , \qquad d_i \in \{0,1,\dots,9\}.
+\]
+Its \emph{prefix integers} are the numbers
+\[
+  P_n = \eval{d_1 d_2 \cdots d_n}_{10} = \sum_{i=1}^{n} d_i\, 10^{\,n-i}.
+\]
+Recall that $x$ is \emph{normal in base ten} if, for every $r\ge 1$, every
+block of $r$ decimal digits occurs among $d_1 d_2 \cdots$ with limiting
+frequency $10^{-r}$.
+
+Our goal is the following.
+
+\begin{theorem}\label{thm:main}
+There exists a real number $x\in[0,1)$ that is normal in base ten and such
+that every prefix integer $P_n$ is composite. Moreover one may take
+$d_1 = 4$.
+\end{theorem}
+
+Since a normal number's digits realize every finite pattern with the
+correct frequency, this shows that the arithmetic obstruction
+``no prefix is prime'' is compatible with the strongest possible form of
+digit-level randomness.
+
+The proof is arranged as follows. Section~\ref{sec:notation} fixes notation.
+Section~\ref{sec:periods} produces, by a counting and second-moment
+argument, long words that are simultaneously statistically normal and
+\emph{rotation-certified} (Lemma~\ref{lem:periods}). Section~\ref{sec:period}
+turns such a word into a congruence certificate: once the running prefix
+enters a distinguished residue class, appending arbitrarily many copies of
+the word keeps every prefix composite (Lemma~\ref{lem:period}).
+Section~\ref{sec:connector} shows that this residue class can always be
+reached using only the even digits $0$ and $2$ (Lemma~\ref{lem:connector}).
+Sections~\ref{sec:blocks}--\ref{sec:normal} assemble the digit string and
+verify both compositeness and normality.
+
+\subsection*{Acknowledgments}
+
+The argument in this paper was developed in a conversation with ChatGPT~5.5 Pro,
+and the accompanying Lean~4 formalization (which checks the theorem with no
+\texttt{sorry} and no axioms beyond Lean's standard \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}) was carried out with Claude
+Opus~4.8 via Claude Code.
+
+\section{Notation}\label{sec:notation}
+
+For a finite decimal word $W = w_1 w_2 \cdots w_L$ write
+\[
+  \eval{W} = \sum_{i=1}^{L} w_i\, 10^{\,L-i}
+\]
+for the integer it names; leading zeros are permitted, so that, for example,
+$\eval{00731} = 731$. Split the digits into
+\[
+  E = \{0,2,4,5,6,8\}, \qquad O = \{1,3,7,9\}.
+\]
+A positive integer with more than one digit whose last digit lies in $E$ is
+divisible by $2$ or $5$, hence composite. Thus only prefixes ending in a
+digit of $O$ require argument.
+
+For $W = w_1 \cdots w_L$ and $1\le i\le L$, the \emph{cyclic rotation ending
+at position $i$} is
+\[
+  \rho_i(W) = w_{i+1} w_{i+2} \cdots w_L\, w_1 w_2 \cdots w_i ,
+\]
+with the convention $\rho_L(W) = W$. Reading $W$ cyclically means reading the
+biinfinite periodic word $\cdots W W W \cdots$; a block \emph{occurs
+cyclically} in $W$ if it occurs in one period with wraparound allowed, so
+there are exactly $L$ cyclic starting positions.
+
+Throughout, $q\mid n$ and $q\nmid n$ denote divisibility and its negation.
+
+\section{Long certified periods}\label{sec:periods}
+
+We first isolate the two properties a good period must have. The
+statistical property will feed normality; the arithmetic property will feed
+compositeness.
+
+\begin{definition}
+Let $k\ge 1$ and $\varepsilon>0$. A word $W$ of length $L$ is
+\emph{cyclically $(k,\varepsilon)$-normal} if, reading $W$ cyclically, every
+block $U$ of length $r\le k$ occurs with frequency within $\varepsilon$ of
+$10^{-r}$; that is, the number of cyclic occurrences of $U$ lies in
+$\bigl(10^{-r}\pm\varepsilon\bigr)L$.
+\end{definition}
+
+\begin{lemma}\label{lem:periods}
+For every $k\ge 1$, every $\varepsilon>0$, and every bound $L_0$, there is a
+word $W = w_1 \cdots w_L$ with $L\ge L_0$ such that:
+\begin{enumerate}
+  \item $W$ is cyclically $(k,\varepsilon)$-normal;
+  \item for every $i$ with $w_i\in O$, the integer $\eval{\rho_i(W)}$ has a
+        prime divisor $q_i$ with $q_i \nmid 10^L - 1$.
+\end{enumerate}
+\end{lemma}
+
+We call a word satisfying~(2) \emph{rotation-certified}, and the primes
+$q_i$ its \emph{certificates}. The proof shows that a uniformly random word
+of large length has both properties with probability tending to~$1$.
+
+\begin{proof}
+Fix $L$ and set $M_L = 10^L - 1$. Call an integer $n$ with $1\le n<10^L$
+\emph{bad} if every prime dividing $n$ also divides $M_L$. We first bound the
+number of bad integers.
+
+\smallskip
+\emph{Few bad integers.}
+Let $B_L$ be the number of bad integers below $10^L$, and let $s_L$ be the
+number of distinct primes dividing $M_L$. These $s_L$ primes are distinct
+integers $\ge 2$, so their product is at least $2\cdot 3\cdots(s_L+1)=(s_L+1)!$;
+as this product divides $M_L$,
+\[
+  (s_L+1)! \le M_L < 10^L .
+\]
+We need only a crude \emph{linear} bound on $s_L$, for which no Stirling estimate
+is required. For $s\ge 99$ the factors $100,101,\dots,s+1$ are each $\ge 100$, so
+$(s+1)! \ge 100^{\,s-98}$; hence $100^{\,s_L-98}\le 10^L$, that is
+$10^{\,2(s_L-98)}\le 10^L$, which yields
+\[
+  s_L \le \tfrac{L}{2} + 98 .
+\]
+(The choice of $100=10^2$ makes this a bare comparison of powers of ten.) Now
+count bad integers by their squarefree decomposition: write each $n<10^L$
+uniquely as $n=u^2a$ with $a$ squarefree. If $n$ is bad then every prime of $a$
+divides $M_L$, so $a$ is one of the $2^{s_L}$ squarefree divisors of
+$\prod_{p\mid M_L}p$, while $u\le\sqrt{n}<10^{L/2}$. The map $n\mapsto(a,u)$ is
+injective, so
+\[
+  B_L \le 2^{s_L}\,10^{L/2}
+      \le 2^{\,L/2+98}\,10^{L/2}
+      = O\!\bigl(10^{0.651\,L}\bigr),
+\]
+using $2^{1/2}=10^{0.1505\ldots}$. In particular $L\,B_L/10^L\to 0$ with wide
+margin: bad integers are far rarer than the union bound below can tolerate.
+
+\smallskip
+\emph{Rotation-certification is typical.}
+Choose $W$ uniformly among the $10^L$ words of length $L$. Fix a position
+$i$. Since $W \mapsto \rho_i(W)$ is a bijection of the set of length-$L$
+words, the number of $W$ for which $\eval{\rho_i(W)}$ is bad equals the number
+of words $W'$ with $\eval{W'}$ bad, namely $B_L$. A word fails~(2) only if
+$\eval{\rho_i(W)}$ is bad for some $i$; if $\eval{\rho_i(W)}$ is not bad it has a
+prime divisor $q_i\nmid M_L$, and this $q_i$ is never $2$ or $5$ because
+$\rho_i(W)$ ends in a digit of $O$. Taking a union over the $L$ positions, the
+number of words failing~(2) is at most $L\,B_L$, an $o(1)$ fraction of all $10^L$
+words since $L\,B_L/10^L\to 0$.
+
+\smallskip
+\emph{Cyclic normality is typical.}
+Fix a block $U$ of length $r\le k$ and let $X_U$ count its cyclic
+occurrences in a random $W$. Each of the $L$ cyclic windows equals $U$ with
+probability $10^{-r}$, so $\mathbb{E}X_U = L\, 10^{-r}$. Two window
+indicators are independent unless the windows overlap, and each length-$r$
+window overlaps only $2r-1 = O_r(1)$ others; hence
+\[
+  \Var(X_U) = O_r(L).
+\]
+Chebyshev's inequality gives
+\[
+  \mathbb{P}\!\left(\left|\frac{X_U}{L} - 10^{-r}\right| > \varepsilon\right)
+    = O_{r,\varepsilon}\!\left(\frac{1}{L}\right).
+\]
+There are fewer than $\sum_{r\le k}10^r$ blocks of length at most $k$, so a
+union bound shows that $W$ is cyclically $(k,\varepsilon)$-normal with
+probability $1 - O_{k,\varepsilon}(1/L)$.
+
+\smallskip
+For all large $L$ both failure probabilities are below $1$, so a word with
+both properties exists; taking $L\ge L_0$ finishes the proof.
+\end{proof}
+
+\section{The certified-period lemma}\label{sec:period}
+
+Fix a word $W = w_1\cdots w_L$ satisfying Lemma~\ref{lem:periods} and set
+$V = \eval{W}$. For each $i$ with $w_i\in O$ choose a certificate $q_i$, a
+prime with
+\[
+  q_i \mid \eval{\rho_i(W)}, \qquad q_i \nmid 10^L - 1 .
+\]
+Because $\rho_i(W)$ ends in a digit of $O$, it is coprime to $10$, so no
+$q_i$ equals $2$ or $5$. Let $Q$ be the product of the \emph{distinct} primes
+among the $q_i$ (with $Q=1$ if no $i$ has $w_i\in O$). Then
+\[
+  \gcd(Q, 10^L - 1) = 1, \qquad \gcd(Q,10) = 1,
+\]
+the first because each $q_i\nmid 10^L-1$ and the second because no $q_i$ is
+$2$ or $5$. Since $10^L-1$ is invertible modulo $Q$, we may fix a residue
+class $a \pmod Q$ by
+\begin{equation}\label{eq:a-def}
+  a\,(10^L - 1) + V \equiv 0 \pmod Q.
+\end{equation}
+
+\begin{lemma}\label{lem:period}
+Let $A$ be a prefix integer with more than $L$ digits and with
+$A\equiv a\pmod Q$. Then every prefix obtained from $A$ by appending copies
+of $W$,
+\[
+  A,\ AW,\ AWW,\ \dots,
+\]
+is composite, and after each full copy of $W$ the running prefix again lies
+in the class $a\pmod Q$.
+\end{lemma}
+
+\begin{proof}
+\emph{The class is preserved.}
+Appending one full copy of $W$ turns $A$ into $A' = A\,10^L + V$, so
+\[
+  A' - A = A\,(10^L - 1) + V
+         \equiv a\,(10^L-1) + V \equiv 0 \pmod Q
+\]
+by \eqref{eq:a-def}. Thus $A'\equiv A\equiv a\pmod Q$, and the hypothesis
+$A\equiv a$ regenerates after every full copy. It therefore suffices to treat
+prefixes lying inside a single appended copy of $W$.
+
+\smallskip
+\emph{Prefixes inside one copy.}
+Suppose we have appended $w_1 \cdots w_i$, and set
+$B_i = \eval{w_1\cdots w_i}$, so the new prefix integer is
+\[
+  N_i = A\,10^{\,i} + B_i .
+\]
+If $w_i\in E$, then $N_i$ ends in a digit of $E$ and has more than one digit,
+hence is composite.
+
+Now assume $w_i\in O$, and let $S_i = \eval{w_{i+1}\cdots w_L}$ (with leading
+zeros allowed), so that
+\begin{equation}\label{eq:split}
+  V = B_i\,10^{\,L-i} + S_i .
+\end{equation}
+The rotation ending at $i$ is
+$\rho_i(W) = w_{i+1}\cdots w_L\, w_1\cdots w_i$, so
+\[
+  \eval{\rho_i(W)} = S_i\, 10^{\,i} + B_i .
+\]
+Multiplying \eqref{eq:split} by $10^i$ gives
+$10^i V = B_i\,10^L + S_i\,10^i$, whence
+\begin{equation}\label{eq:rot-id}
+  \eval{\rho_i(W)} = S_i\,10^{\,i} + B_i = 10^i V - B_i\,(10^L - 1).
+\end{equation}
+Since $q_i \mid \eval{\rho_i(W)}$, identity \eqref{eq:rot-id} yields
+\begin{equation}\label{eq:cong1}
+  10^i V \equiv B_i\,(10^L - 1) \pmod{q_i}.
+\end{equation}
+On the other hand $q_i\mid Q$ and $A\equiv a\pmod Q$, so \eqref{eq:a-def}
+holds modulo $q_i$; multiplying it by $10^i$ gives
+\[
+  A\,10^{\,i}(10^L - 1) + 10^i V \equiv 0 \pmod{q_i}.
+\]
+Substituting \eqref{eq:cong1} for $10^i V$,
+\[
+  \bigl(A\,10^{\,i} + B_i\bigr)(10^L - 1) \equiv 0 \pmod{q_i}.
+\]
+As $q_i \nmid 10^L - 1$, we cancel the factor $10^L-1$ and obtain
+\[
+  N_i = A\,10^{\,i} + B_i \equiv 0 \pmod{q_i}.
+\]
+Finally $q_i \le \eval{\rho_i(W)} < 10^L$ (a prime dividing $\eval{\rho_i(W)}$
+can equal it, but is never larger), so $q_i < 10^L$; whereas $A$ has more than
+$L$ digits, so $N_i \ge A > 10^L > q_i$. Thus $q_i$ is a proper divisor of $N_i$,
+and $N_i$ is composite.
+\end{proof}
+
+\section{The connector lemma}\label{sec:connector}
+
+Lemma~\ref{lem:period} applies only once the running prefix lies in the class
+$a\pmod Q$. We now reach that class using only the even digits $0$ and $2$,
+so that the connecting prefixes are themselves composite.
+
+\begin{lemma}\label{lem:connector}
+Let $Q$ be a positive odd integer coprime to $10$ and let $a\pmod Q$ be any
+residue class. Given an integer $m_0$, there is a length $m\ge m_0$ such that for
+\emph{every} integer $A$ there is a word $C=C(A)$ over $\{0,2\}$ of length $m$
+with
+\[
+  \eval{A\,C} \equiv a \pmod Q .
+\]
+The length $m$ is fixed in advance, but the digits of $C$ depend on the incoming
+$A$.  Every intermediate prefix produced while appending $C$ ends in $0$ or $2$,
+so is composite whenever $A$ has more than one digit.
+\end{lemma}
+
+\begin{remark}
+The residue $a$ that we target in \eqref{eq:a-def} depends on nothing but
+$W$, whereas the word $C$ must land \emph{on} $a$ regardless of the incoming
+$A$. This is why $C$ is chosen after $A$ is known; the statement above fixes
+the length $m$ in advance and then selects the digits of $C$ from $A$.
+\end{remark}
+
+\begin{proof}
+If $Q = 1$ every integer is $\equiv a$, and any word of zeros of length
+$\ge m_0$ works. Assume $Q>1$.
+
+Since $\gcd(Q,10)=1$, let $h = \ord_Q(10)$, so $10^h\equiv 1\pmod Q$. Choose a
+length $m\ge m_0$ that is a multiple of $h$ and large enough to contain at
+least $Q$ positions whose place values are $\equiv 1\pmod Q$; then
+$10^m\equiv 1\pmod Q$. (Among any $h$ consecutive positions exactly one has
+place value $\equiv 1\pmod Q$, so such $m$ exists.)
+
+For a length-$m$ word $C$ the appended prefix is
+$\eval{A\,C} = A\,10^{\,m} + \eval{C} \equiv A + \eval{C}\pmod Q$, so we must
+arrange
+\[
+  \eval{C} \equiv a - A \pmod Q .
+\]
+As $Q$ is odd, $2$ is invertible modulo $Q$; pick
+$t\in\{0,1,\dots,Q-1\}$ with $2t\equiv a - A\pmod Q$. Build $C$ by placing the
+digit $2$ in exactly $t$ of the positions whose place value is $\equiv
+1\pmod Q$ (there are at least $Q>t$ such positions) and $0$ elsewhere. Then
+\[
+  \eval{C} \equiv 2t \equiv a - A \pmod Q ,
+\]
+hence $\eval{A\,C}\equiv a\pmod Q$. Every intermediate prefix ends in $0$ or
+$2$; being larger than $2$ and even, it is composite.
+\end{proof}
+
+\section{Choosing the building blocks}\label{sec:blocks}
+
+We now fix a sequence of certified periods and their connectors. For each
+$j\ge 1$ apply Lemma~\ref{lem:periods} with $k=j$, $\varepsilon = 1/j$, and
+$L_0 = j$ to obtain a word $W_j$ of length $L_j\ge j$ that is cyclically
+$(j,1/j)$-normal and rotation-certified. From $W_j$ form, as in
+Section~\ref{sec:period}, the modulus $Q_j$ (odd and coprime to $10$) and the
+residue $a_j\pmod{Q_j}$.
+
+Let $m_j$ be a connector length furnished by Lemma~\ref{lem:connector} for
+$(Q_j,a_j)$, chosen large enough that
+\begin{equation}\label{eq:mL}
+  m_j > L_j .
+\end{equation}
+Condition \eqref{eq:mL} guarantees that when $W_j$ begins, the running prefix
+already has more than $L_j$ digits, so the hypothesis of
+Lemma~\ref{lem:period} is met and each certificate $q_i<10^{L_j}$ is a proper
+divisor.
+
+\section{The construction}\label{sec:construction}
+
+We build the digit string in stages. Start with the single digit
+\[
+  S_0 = 4, \qquad P_1 = 4,
+\]
+which is composite. Suppose the finite prefix $S_{j-1}$, of length
+$T_{j-1}$, has been built. At stage $j$:
+
+\begin{enumerate}
+  \item Append a connector $C_j$ over $\{0,2\}$, of length $m_j$, chosen by
+        Lemma~\ref{lem:connector} so that the running prefix enters the class
+        $a_j\pmod{Q_j}$.
+  \item Append $R_j$ copies of $W_j$, writing $W_j^{R_j}$ for the
+        concatenation.
+\end{enumerate}
+Thus $S_j = S_{j-1}\, C_j\, W_j^{R_j}$, and $T_j = |S_j|$. We take the
+repetition count $R_j$ so large that
+\begin{align}
+  R_j L_j &\ge j^2\,(T_{j-1} + m_j), \label{eq:dom1}\\
+  T_j &\ge (j+1)^2\bigl(m_{j+1} + (j+1)L_{j+1}\bigr). \label{eq:dom2}
+\end{align}
+Both are achievable since $R_j$ may be arbitrarily large and $T_j\ge R_jL_j$.
+Define
+\[
+  D = d_1 d_2 d_3 \cdots
+    = 4\,\, C_1 W_1^{R_1}\, C_2 W_2^{R_2}\, C_3 W_3^{R_3}\cdots
+\]
+as the common extension of the nested prefixes
+$S_0 \prec S_1 \prec S_2 \prec \cdots$, and set $x = 0.d_1 d_2 d_3\cdots$.
+
+\section{Every prefix integer is composite}\label{sec:composite}
+
+The first prefix $P_1 = 4$ is composite. Consider any later prefix $P_n$.
+
+If the $n$-th digit lies inside some connector $C_j$, then $P_n$ ends in $0$
+or $2$ and has more than one digit, so it is even and exceeds $2$; it is
+composite.
+
+Otherwise the $n$-th digit lies inside a block $W_j^{R_j}$. Immediately
+before this block the running prefix lies in the class $a_j\pmod{Q_j}$ by
+step~(1), and by \eqref{eq:mL} it already has more than $L_j$ digits. By
+Lemma~\ref{lem:period}, every prefix obtained by appending copies of $W_j$ is
+composite; in particular $P_n$ is composite.
+
+Hence every prefix integer of $D$ is composite.
+
+\section{The digit string is normal}\label{sec:normal}
+
+Fix a block $U$ of length $r$; we show its frequency among the first $N$
+digits of $D$ tends to $10^{-r}$. For a finite word $Z$ let $f_U(Z)$ denote
+the frequency of $U$ in $Z$, i.e.\ the number of occurrences divided by
+$|Z|$.
+
+\smallskip
+\emph{Frequency inside a repeated period.}
+Fix $j\ge r$. Since $W_j$ is cyclically $(j,1/j)$-normal, it is in particular
+cyclically $(r,1/j)$-normal, so in one cyclic period the frequency of $U$ is
+$10^{-r} + O(1/j)$. Consider any prefix of the periodic word
+$W_j W_j W_j\cdots$ of length $t \ge j L_j$. It comprises at least $j$ full
+periods together with one incomplete period of length $<L_j$; the full
+periods contribute cyclic occurrences at rate $10^{-r}+O(1/j)$, while the
+incomplete period, together with the $r-1$ occurrences straddling each period
+boundary, perturbs the count by at most an $O(1/j)$ fraction of $t$. Hence
+\begin{equation}\label{eq:period-freq}
+  f_U\bigl(\text{length-$t$ prefix of }W_j^\infty\bigr)
+     = 10^{-r} + O(1/j) \qquad (t\ge jL_j).
+\end{equation}
+
+\smallskip
+Now let $S$ be an arbitrary initial segment of $D$ of length $N$, ending at
+stage $j$; that is, $N$ lies between the start of stage $j$ and the start of
+stage $j+1$. We distinguish where $N$ falls.
+
+\smallskip
+\emph{Case 1: $S$ ends at the close of stage $j$, i.e.\ $N = T_j$.}
+The final block $W_j^{R_j}$ has length $R_j L_j$, and by \eqref{eq:dom1} the
+material preceding it, of length $T_{j-1}+m_j$, is at most an $O(1/j^2)$
+fraction of $N$. By \eqref{eq:period-freq} with $t = R_j L_j \ge j L_j$ that
+block has $U$-frequency $10^{-r}+O(1/j)$, and adjusting for the negligible
+prefix and one boundary gives $f_U(S) = 10^{-r} + O(1/j)$.
+
+\smallskip
+\emph{Case 2: $S$ ends inside the connector $C_j$.}
+Then $N = T_{j-1} + \ell$ with $0\le \ell\le m_j$. Applying \eqref{eq:dom2} to
+stage $j-1$ gives $T_{j-1}\ge j^2\bigl(m_j + jL_j\bigr)$, so $m_j =
+o(T_{j-1})$. Thus $S$ differs from the stage-$(j-1)$ endpoint
+$S_{j-1}$---which has the correct frequency by Case~1 applied at stage
+$j-1$---in only an $o(1)$ fraction of its digits, and $f_U(S)\to 10^{-r}$.
+
+\smallskip
+\emph{Case 3: $S$ ends inside $W_j^{R_j}$, after $t$ digits of that block.}
+If $t < jL_j$ then, again by \eqref{eq:dom2} at stage $j-1$,
+\[
+  m_j + t \le m_j + jL_j = o(T_{j-1}),
+\]
+so $S$ differs from the stage-$(j-1)$ endpoint by an $o(1)$ fraction and
+$f_U(S)\to 10^{-r}$. If $t\ge jL_j$, split $S$ into the part $S'$ ending where
+$W_j^{R_j}$ begins and the length-$t$ piece of $W_j^\infty$ that follows. Now
+$S'$ is exactly $S_{j-1}$ followed by the connector $C_j$, and $C_j$ is
+negligible compared with $T_{j-1}$ by \eqref{eq:dom2}, so $S'$ already has
+frequency $10^{-r}+o(1)$ by Case~2. The length-$t$ piece has frequency
+$10^{-r}+O(1/j)$ by \eqref{eq:period-freq}. Since $S$ is the concatenation of
+these two pieces, $f_U(S)$ is a weighted average of two quantities within
+$O(1/j)$ of $10^{-r}$, plus the single boundary contributing $o(1)$; hence
+$f_U(S) = 10^{-r} + O(1/j)$.
+
+\smallskip
+As $N\to\infty$ the stage index $j\to\infty$, so in every case
+$f_U(S)\to 10^{-r}$. Therefore
+\[
+  \lim_{N\to\infty}
+    \frac{\#\{\text{occurrences of }U\text{ among }d_1\cdots d_N\}}{N}
+    = 10^{-r}.
+\]
+Since $U$ was an arbitrary block, $D$ is normal in base ten.
+
+\section{Conclusion}
+
+Combining Sections~\ref{sec:composite} and~\ref{sec:normal} proves
+Theorem~\ref{thm:main}: the number
+\[
+  x = 0.d_1 d_2 d_3 \cdots, \qquad d_1 = 4,
+\]
+is normal in base ten, yet every prefix integer
+$\eval{d_1 d_2\cdots d_n}_{10}$ is composite. In particular a base-ten normal
+number can have no prime among its decimal prefixes.
+
+\end{document}
